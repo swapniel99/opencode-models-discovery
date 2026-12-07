@@ -81,6 +81,18 @@ export function createLlamaSwapEnricher(_data: unknown): ModelEnricher {
       if (capabilities?.function_calling === true || supportedParameters.includes('tools')) {
         result.toolCall = true
       }
+
+      // Opt-in: a model's `metadata.efforts` list in the llama-swap config.
+      const efforts = Array.isArray(llamaSwapMetadata?.efforts)
+        ? [...new Set(llamaSwapMetadata.efforts
+            .filter((effort): effort is string => typeof effort === 'string')
+            .map((effort) => effort.trim())
+            .filter((effort) => effort.length > 0))]
+        : []
+      if (efforts.length > 0) {
+        result.reasoning = true
+        result.variants = efforts.map((id) => ({ id, settings: { reasoningEffort: id } }))
+      }
       return result
     },
   }

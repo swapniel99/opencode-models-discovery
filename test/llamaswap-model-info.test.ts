@@ -69,3 +69,24 @@ describe('native llama-swap enricher', () => {
     expect(result).toEqual({})
   })
 })
+
+describe('llama-swap reasoning efforts', () => {
+  const enrich = (efforts: unknown) =>
+    createLlamaSwapEnricher(undefined).enrich({ id: 'm', meta: { llamaswap: { efforts } } } as any, {} as any) as any
+
+  it('turns metadata.efforts into variants', () => {
+    const result = enrich(['none', ' low ', 'low', 5, ''])
+    expect(result.reasoning).toBe(true)
+    expect(result.variants).toEqual([
+      { id: 'none', settings: { reasoningEffort: 'none' } },
+      { id: 'low', settings: { reasoningEffort: 'low' } },
+    ])
+  })
+
+  it('leaves variants unset without a usable list', () => {
+    for (const efforts of [undefined, 'low', [], [1]]) {
+      expect(enrich(efforts).variants).toBeUndefined()
+      expect(enrich(efforts).reasoning).toBeUndefined()
+    }
+  })
+})
