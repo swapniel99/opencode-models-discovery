@@ -82,9 +82,10 @@ export function createLlamaSwapEnricher(_data: unknown): ModelEnricher {
         result.toolCall = true
       }
 
-      // Opt-in: a model's `metadata.efforts` list in the llama-swap config.
-      const efforts = Array.isArray(llamaSwapMetadata?.efforts)
-        ? [...new Set(llamaSwapMetadata.efforts
+      // Opt-in: a model's `metadata.reasoning.efforts` list in the llama-swap config.
+      const declared = getRecord(llamaSwapMetadata?.reasoning)?.efforts
+      const efforts = Array.isArray(declared)
+        ? [...new Set(declared
             .filter((effort): effort is string => typeof effort === 'string')
             .map((effort) => effort.trim())
             .filter((effort) => effort.length > 0))]
